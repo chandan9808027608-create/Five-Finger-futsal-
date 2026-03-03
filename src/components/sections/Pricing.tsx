@@ -28,10 +28,10 @@ export function Pricing() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {prices.map((price) => (
-            <Card key={price.sport} className="flex flex-col">
+            <Card key={price.sport} className="flex flex-col transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
               <CardHeader className="items-center text-center">
                 <div className="p-4 bg-primary/10 rounded-full mb-4">{price.icon}</div>
-                <CardTitle className="text-2xl font-bold">{price.sport}</CardTitle>
+                <CardTitle className="text-2xl font-bold font-headline">{price.sport}</CardTitle>
                 <CardDescription className="text-base">{price.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow flex flex-col justify-center items-center text-center">

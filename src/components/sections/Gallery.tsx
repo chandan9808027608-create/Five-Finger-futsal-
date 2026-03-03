@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 export function Gallery() {
   const galleryImages = PlaceHolderImages.filter(p => p.id.startsWith('gallery'));
@@ -14,7 +15,7 @@ export function Gallery() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {galleryImages.map((image, index) => (
-            <Card key={image.id} className={index === 0 ? "sm:col-span-2 lg:col-span-2" : ""}>
+            <Card key={image.id} className={cn("shadow-lg", index === 0 ? "sm:col-span-2 lg:col-span-2" : "")}>
               <CardContent className="p-0">
                 <div className="aspect-w-16 aspect-h-9 overflow-hidden rounded-lg">
                   <Image

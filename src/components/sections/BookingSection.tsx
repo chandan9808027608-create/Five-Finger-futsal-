@@ -34,6 +34,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import type { TimeSlot, SportType } from '@/lib/types';
+import { Card } from '../ui/card';
 // Note: The actions file will be created in a subsequent step.
 // For now, we define placeholder functions.
 const getSlotsForDate = async (date: string): Promise<TimeSlot[]> => { 
@@ -166,74 +167,76 @@ export function BookingSection() {
           <p className="mt-4 text-lg text-muted-foreground">Select a date and choose an available time.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-          <div className="md:col-span-1 flex flex-col items-center">
-            <h3 className="text-xl font-semibold mb-4">1. Select Date</h3>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "w-[280px] justify-start text-left font-normal",
-                    !date && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={setDate}
-                  disabled={(day) => day < addDays(new Date(), -1) || day > addDays(new Date(), 30)}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
-
-          <div className="md:col-span-2">
-            <div className='flex justify-between items-baseline mb-4'>
-                <h3 className="text-xl font-semibold">2. Select Time Slot</h3>
-                <p className="text-sm text-muted-foreground">
-                  {date ? `${availableSlotsCount} slots available on ${format(date, "MMMM d")}` : 'Select a date to see slots'}
-                </p>
-            </div>
-            {loading ? (
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {allTimeSlots.map(time => (
-                  <div key={time} className="h-12 w-full bg-muted/50 animate-pulse rounded-md" />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {slots.map((slot) => (
+        <Card className="p-4 sm:p-8 shadow-lg">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+            <div className="md:col-span-1 flex flex-col items-center">
+              <h3 className="text-xl font-semibold mb-4 font-headline">1. Select Date</h3>
+              <Popover>
+                <PopoverTrigger asChild>
                   <Button
-                    key={slot.time}
-                    variant={slot.status === 'available' ? 'outline' : 'secondary'}
-                    onClick={() => handleSlotClick(slot)}
-                    disabled={slot.status !== 'available'}
+                    variant={"outline"}
                     className={cn(
-                      "font-semibold",
-                      slot.status === 'available' && "border-accent text-accent hover:bg-accent hover:text-accent-foreground",
-                      slot.status === 'booked' && "bg-destructive/20 text-destructive-foreground/50 cursor-not-allowed line-through",
-                      slot.status === 'blocked' && "bg-muted/50 text-muted-foreground/50 cursor-not-allowed"
+                      "w-[280px] justify-start text-left font-normal text-base",
+                      !date && "text-muted-foreground"
                     )}
                   >
-                    {slot.time}
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {date ? format(date, "PPP") : <span>Pick a date</span>}
                   </Button>
-                ))}
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    disabled={(day) => day < addDays(new Date(), -1) || day > addDays(new Date(), 30)}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="md:col-span-2">
+              <div className='flex justify-between items-baseline mb-4'>
+                  <h3 className="text-xl font-semibold font-headline">2. Select Time Slot</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {date ? `${availableSlotsCount} slots available on ${format(date, "MMMM d")}` : 'Select a date to see slots'}
+                  </p>
               </div>
-            )}
+              {loading ? (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  {allTimeSlots.map(time => (
+                    <div key={time} className="h-12 w-full bg-muted/50 animate-pulse rounded-md" />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  {slots.map((slot) => (
+                    <Button
+                      key={slot.time}
+                      variant={slot.status === 'available' ? 'outline' : 'secondary'}
+                      onClick={() => handleSlotClick(slot)}
+                      disabled={slot.status !== 'available'}
+                      className={cn(
+                        "font-semibold text-base",
+                        slot.status === 'available' && "border-primary text-primary hover:bg-primary hover:text-primary-foreground",
+                        slot.status === 'booked' && "bg-destructive/20 text-destructive-foreground/50 cursor-not-allowed line-through",
+                        slot.status === 'blocked' && "bg-muted/50 text-muted-foreground/50 cursor-not-allowed"
+                      )}
+                    >
+                      {slot.time}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </Card>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle>Confirm Your Booking</DialogTitle>
+              <DialogTitle className="font-headline text-2xl">Confirm Your Booking</DialogTitle>
               <DialogDescription>
                 You are booking for {selectedSlot} on {date ? format(date, "PPP") : ""}. Fill in your details below.
               </DialogDescription>
@@ -297,7 +300,7 @@ export function BookingSection() {
                   )}
                 />
                  <DialogFooter>
-                  <Button type="submit" disabled={form.formState.isSubmitting} className='w-full'>
+                  <Button type="submit" disabled={form.formState.isSubmitting} className='w-full text-lg h-12'>
                     {form.formState.isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Confirm Booking"}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
