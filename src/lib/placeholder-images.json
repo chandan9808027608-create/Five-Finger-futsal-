@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "heroNightFutsal",
+      "description": "A futsal ground at night, brightly lit.",
+      "imageUrl": "https://images.unsplash.com/photo-1752718315661-20e1472d91b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmdXRzYWwlMjBuaWdodHxlbnwwfHx8fDE3NzI1MzgxMTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "futsal night"
+    },
+    {
+      "id": "gallery1",
+      "description": "Players in action during a futsal game.",
+      "imageUrl": "https://images.unsplash.com/photo-1763517626645-ddd7b396417f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmdXRzYWwlMjBnYW1lfGVufDB8fHx8MTc3MjUzODExM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "futsal game"
+    },
+    {
+      "id": "gallery2",
+      "description": "A batsman playing a shot in an indoor cricket match.",
+      "imageUrl": "https://images.unsplash.com/photo-1745180266203-5d648c4f4f37?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxpbmRvb3IlMjBjcmlja2V0fGVufDB8fHx8MTc3MjUzODExM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "indoor cricket"
+    },
+    {
+      "id": "gallery3",
+      "description": "A wide view of the sports facility.",
+      "imageUrl": "https://images.unsplash.com/photo-1761775446030-5e1fdd4166a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzcG9ydHMlMjBmYWNpbGl0eXxlbnwwfHx8fDE3NzI1MzgxMTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sports facility"
+    },
+    {
+      "id": "gallery4",
+      "description": "An empty, clean futsal court ready for a game.",
+      "imageUrl": "https://images.unsplash.com/photo-1683033316972-62d7eac88bec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmdXRzYWwlMjBjb3VydHxlbnwwfHx8fDE3NzI0MzE4MzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "futsal court"
+    }
+  ]
 }
