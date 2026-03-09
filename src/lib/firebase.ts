@@ -23,7 +23,8 @@ if (isConfigValid) {
   auth = getAuth(app);
   db = getFirestore(app);
 } else {
-  console.error("Firebase configuration is missing or incomplete. Please check your environment variables.");
+  // Do not log an error here, as UI components will handle telling the user.
+  // This prevents a Next.js error overlay during development when env vars are missing.
 }
 
 export { app, auth, db };
