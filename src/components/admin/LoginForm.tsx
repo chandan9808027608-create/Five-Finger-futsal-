@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { signInWithEmailAndPassword } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,76 +16,54 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { auth } from "@/lib/firebase";
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
-import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { useAuth } from "@/context/AuthProvider";
 
 const formSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  username: z.string().min(1, { message: "Please enter your username." }),
+  password: z.string().min(1, { message: "Password is required." }),
 });
 
 export function LoginForm() {
-  const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const { login } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    if (!auth) {
-      toast({
-        variant: "destructive",
-        title: "Firebase Not Configured",
-        description: "Admin login is disabled because Firebase is not configured. Please check your environment variables.",
-        duration: 9000
-      });
-      setIsLoading(false);
-      return;
-    }
-    try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+    const success = await login(values.username, values.password);
+    
+    if (success) {
       toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
-      router.push("/admin");
-    } catch (error: any) {
+    } else {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: "Please create an admin user in your Firebase Authentication console.",
+        description: "Invalid username or password.",
       });
-    } finally {
       setIsLoading(false);
     }
   }
 
   return (
-    <>
-    {!auth && (
-        <Alert variant="destructive" className="mb-4">
-            <AlertTitle>Admin Login Disabled</AlertTitle>
-            <AlertDescription>
-                Firebase is not configured. Please add your Firebase project credentials to enable the admin panel.
-            </AlertDescription>
-        </Alert>
-    )}
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
-          name="email"
+          name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder="admin@example.com" {...field} disabled={!auth} />
+                <Input placeholder="505" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -98,25 +74,19 @@ export function LoginForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-                <div className="flex items-center justify-between">
-                    <FormLabel>Password</FormLabel>
-                    <Link href="/admin/forgot-password" className="text-sm font-medium text-primary hover:underline">
-                        Forgot password?
-                    </Link>
-                </div>
+              <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} disabled={!auth} />
+                <Input type="password" placeholder="••••••••" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isLoading || !auth}>
+        <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Log In
         </Button>
       </form>
     </Form>
-    </>
   );
 }

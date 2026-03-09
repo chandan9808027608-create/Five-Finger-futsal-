@@ -2,8 +2,7 @@
 
 import { useAuth } from "@/context/AuthProvider";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/lib/firebase";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LogOut,
   LayoutDashboard,
@@ -26,13 +25,11 @@ import {
 import Link from "next/link";
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-  const router = useRouter();
+  const { user, logout } = useAuth();
   const pathname = usePathname();
 
   const handleLogout = async () => {
-    await auth.signOut();
-    router.push("/admin/login");
+    logout();
   };
 
   if (!user) {

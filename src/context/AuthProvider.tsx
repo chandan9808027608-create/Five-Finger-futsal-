@@ -1,18 +1,28 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+// This is a simplified user object for the local auth system.
+interface User {
+  username: string;
+  email: string; // Kept for compatibility with other components like AdminLayout.
+}
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  login: (username: string, password: string) => Promise<boolean>;
+  logout: () => void;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true });
+const AuthContext = createContext<AuthContextType>({ 
+  user: null, 
+  loading: true, 
+  login: async () => false, 
+  logout: () => {} 
+});
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -21,50 +31,60 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      setUser(null);
-      return;
+    // On initial load, check if a user session exists in localStorage.
+    try {
+        const storedUser = localStorage.getItem('admin-user');
+        if (storedUser) {
+            setUser(JSON.parse(storedUser));
+        }
+    } catch (e) {
+        console.warn('Could not access localStorage for auth state. User will be logged out on refresh.');
     }
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-    return () => unsubscribe();
+    setLoading(false);
   }, []);
 
   useEffect(() => {
+    // This effect handles routing logic based on authentication state.
     if (loading) return;
 
     const isAdminRoute = pathname.startsWith('/admin');
     const isLoginPage = pathname === '/admin/login' || pathname === '/admin/forgot-password';
 
     if (isAdminRoute && !user && !isLoginPage) {
+      // If on an admin route without being logged in (and not on a public admin page), redirect to login.
       router.push('/admin/login');
     } else if (isLoginPage && user) {
+      // If on the login page while already logged in, redirect to the dashboard.
       router.push('/admin');
     }
   }, [user, loading, pathname, router]);
 
-  if (!auth && pathname.startsWith('/admin')) {
-      return (
-        <div className="flex h-screen w-full items-center justify-center bg-background p-4">
-            <Card className="max-w-md text-center">
-                <CardHeader>
-                    <CardTitle className="text-destructive">Firebase Not Configured</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">
-                        Your Firebase environment variables are not set. Please add them to your
-                        `.env.local` file to enable admin functionality. Refer to the project's documentation
-                        for the required variables.
-                    </p>
-                </CardContent>
-            </Card>
-        </div>
-      )
-  }
+  const login = useCallback(async (username: string, password: string): Promise<boolean> => {
+    // Hardcoded credentials check.
+    if (username === '505' && password === 'idontknow') {
+        const userPayload: User = { username: '505', email: '505' }; // email property is for display in the UI.
+        setUser(userPayload);
+        try {
+            localStorage.setItem('admin-user', JSON.stringify(userPayload));
+        } catch (e) {
+             console.warn('Could not access localStorage to save auth state.');
+        }
+        return true;
+    }
+    return false;
+  }, []);
 
+  const logout = useCallback(() => {
+    setUser(null);
+     try {
+        localStorage.removeItem('admin-user');
+    } catch (e) {
+        console.warn('Could not access localStorage to clear auth state.');
+    }
+    router.push('/admin/login');
+  }, [router]);
+
+  // Shows a loading spinner on protected admin pages while auth state is being determined.
   if (loading && pathname.startsWith('/admin') && pathname !== '/admin/login' && pathname !== '/admin/forgot-password') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -74,7 +94,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
