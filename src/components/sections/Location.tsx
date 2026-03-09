@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Navigation, Map } from "lucide-react";
 
 export function Location() {
-  const gokarneshworLocation = "https://www.google.com/maps/search/?api=1&query=Gokarneshwor,Nepal";
+  const gokarneshworLocation = "https://maps.app.goo.gl/R4kS7FwdtPLHYiB16";
 
   return (
     <section className="py-16 sm:py-24 bg-secondary">
