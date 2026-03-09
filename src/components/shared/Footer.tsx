@@ -1,5 +1,5 @@
 import { Logo } from './Logo';
-import { Github, Twitter, Instagram } from 'lucide-react';
+import { Facebook } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '../ui/button';
 
@@ -13,13 +13,7 @@ export function Footer() {
         </p>
         <div className="flex gap-2">
             <Button variant="ghost" size="icon" asChild>
-                <Link href="#" aria-label="Twitter"><Twitter className="h-5 w-5" /></Link>
-            </Button>
-            <Button variant="ghost" size="icon" asChild>
-                <Link href="#" aria-label="Instagram"><Instagram className="h-5 w-5" /></Link>
-            </Button>
-            <Button variant="ghost" size="icon" asChild>
-                <Link href="#" aria-label="GitHub"><Github className="h-5 w-5" /></Link>
+                <Link href="#" aria-label="Facebook"><Facebook className="h-5 w-5" /></Link>
             </Button>
         </div>
       </div>
