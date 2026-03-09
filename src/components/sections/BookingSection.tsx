@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { format, addDays } from 'date-fns';
-import { Calendar as CalendarIcon, Loader2, ArrowRight } from "lucide-react";
+import { Calendar as CalendarIcon, Loader2, ArrowRight, PartyPopper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -34,21 +34,8 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import type { TimeSlot, SportType } from '@/lib/types';
-import { Card } from '../ui/card';
-// Note: The actions file will be created in a subsequent step.
-// For now, we define placeholder functions.
-const getSlotsForDate = async (date: string): Promise<TimeSlot[]> => { 
-  console.log(`Fetching slots for ${date}`); 
-  // In a real app, this would call a server action to fetch from Firebase
-  await new Promise(res => setTimeout(res, 500));
-  return Promise.resolve([]);
-};
-const createBooking = async (data: any): Promise<{success: boolean, message: string}> => {
-  console.log('Creating booking with:', data);
-  // In a real app, this would call a server action to create a booking in Firebase
-  await new Promise(res => setTimeout(res, 1000));
-  return Promise.resolve({ success: true, message: 'Booking confirmed!'});
-}
+import { Card, CardContent } from '../ui/card';
+import { getSlotsForDate, createBooking, getBookingCount } from '@/app/actions';
 
 
 const BookingFormSchema = z.object({
@@ -75,34 +62,43 @@ export function BookingSection() {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const { toast } = useToast();
   const allTimeSlots = useMemo(() => generateTimeSlots(), []);
+  const [bookingCount, setBookingCount] = useState(0);
+  const [isCheckingCount, setIsCheckingCount] = useState(false);
+  
+  const form = useForm<z.infer<typeof BookingFormSchema>>({
+    resolver: zodResolver(BookingFormSchema),
+    defaultValues: { sportType: "Futsal" },
+  });
+  
+  const watchedPhone = form.watch('customerPhone');
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+        if (watchedPhone && /^\d{7,10}$/.test(watchedPhone)) {
+            setIsCheckingCount(true);
+            getBookingCount(watchedPhone)
+                .then(setBookingCount)
+                .finally(() => setIsCheckingCount(false));
+        } else {
+            setBookingCount(0);
+        }
+    }, 500);
+
+    return () => {
+        clearTimeout(handler);
+    };
+  }, [watchedPhone]);
   
   useEffect(() => {
     if (date) {
       setLoading(true);
       const dateString = format(date, 'yyyy-MM-dd');
-      // This is a placeholder call. We will create the real action later.
-      // For now, it will do nothing. We'll populate `slots` manually for UI dev.
-      const mockSlots: TimeSlot[] = allTimeSlots.map(time => ({
-          time,
-          status: Math.random() > 0.5 ? 'booked' : 'available'
-      }));
-      setSlots(mockSlots);
-      setLoading(false);
-
-      /*
-      // REAL IMPLEMENTATION LOGIC:
       getSlotsForDate(dateString)
         .then(setSlots)
         .catch(() => toast({ variant: "destructive", title: "Failed to load slots." }))
         .finally(() => setLoading(false));
-      */
     }
-  }, [date, toast, allTimeSlots]);
-
-  const form = useForm<z.infer<typeof BookingFormSchema>>({
-    resolver: zodResolver(BookingFormSchema),
-    defaultValues: { sportType: "Futsal" },
-  });
+  }, [date, toast]);
 
   const handleSlotClick = (slot: TimeSlot) => {
     if (slot.status === 'available' && date) {
@@ -119,15 +115,17 @@ export function BookingSection() {
   };
 
   async function onSubmit(data: z.infer<typeof BookingFormSchema>) {
-    // This is a placeholder call. We will create the real action later.
-    const result = await new Promise<{success: boolean, message: string}>(res => {
-      setTimeout(() => res({success: true, message: "Booking confirmed! Your slot is reserved."}), 1000)
-    })
-    
-    /*
-    // REAL IMPLEMENTATION LOGIC:
+    if (bookingCount >= 5 && data.sportType === 'Futsal') {
+      toast({
+        title: "Congratulations! 🎉",
+        description: "You've earned a free Futsal game! Please contact us directly to redeem your free slot.",
+        duration: 10000,
+      });
+      setIsDialogOpen(false);
+      return; 
+    }
+
     const result = await createBooking(data);
-    */
 
     if (result.success) {
       toast({
@@ -135,18 +133,10 @@ export function BookingSection() {
         description: result.message,
       });
       setIsDialogOpen(false);
-      // Re-fetch slots
       if (date) {
         setLoading(true);
         const dateString = format(date, 'yyyy-MM-dd');
-        // Placeholder refresh
-        const newSlots = slots.map(s => s.time === data.timeSlot ? {...s, status: 'booked'} : s);
-        setSlots(newSlots);
-        setLoading(false);
-        /*
-        // REAL IMPLEMENTATION LOGIC:
         getSlotsForDate(dateString).then(setSlots).finally(() => setLoading(false));
-        */
       }
     } else {
       toast({
@@ -220,8 +210,8 @@ export function BookingSection() {
                       className={cn(
                         "font-semibold text-base transition-all",
                         slot.status === 'available' && "border-primary/50 text-primary/90 hover:bg-primary hover:text-primary-foreground hover:border-primary hover:scale-105",
-                        slot.status === 'booked' && "bg-muted/50 text-muted-foreground/50 cursor-not-allowed line-through",
-                        slot.status === 'blocked' && "bg-muted/50 text-muted-foreground/50 cursor-not-allowed"
+                        slot.status === 'booked' && "bg-muted text-muted-foreground cursor-not-allowed line-through",
+                        slot.status === 'blocked' && "bg-muted text-muted-foreground cursor-not-allowed"
                       )}
                     >
                       {slot.time}
@@ -299,6 +289,32 @@ export function BookingSection() {
                     </FormItem>
                   )}
                 />
+                
+                {watchedPhone && form.getFieldState('customerPhone').isDirty && !form.getFieldState('customerPhone').invalid && (
+                  <Card className="bg-secondary p-3 text-center border-dashed">
+                      <CardContent className="p-0">
+                      {isCheckingCount ? (
+                          <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
+                          <Loader2 className="h-4 w-4 animate-spin" /> Checking loyalty status...
+                          </p>
+                      ) : (
+                          <>
+                          {bookingCount < 5 ? (
+                              <p className="text-sm text-foreground">
+                              You've made <span className="font-bold text-primary">{bookingCount}</span> Futsal booking(s).
+                              Book <span className="font-bold text-primary">{5 - bookingCount}</span> more to get 1 free!
+                              </p>
+                          ) : (
+                              <p className="text-sm font-bold text-primary flex items-center justify-center gap-2">
+                                  <PartyPopper className="h-5 w-5 text-amber-500" /> Your next Futsal booking is FREE!
+                              </p>
+                          )}
+                          </>
+                      )}
+                      </CardContent>
+                  </Card>
+                )}
+
                  <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting} className='w-full text-lg h-12'>
                     {form.formState.isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Confirm Booking"}

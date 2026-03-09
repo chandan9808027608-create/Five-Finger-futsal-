@@ -6,6 +6,7 @@ import { Pricing } from "@/components/sections/Pricing";
 import { Gallery } from "@/components/sections/Gallery";
 import { Location } from "@/components/sections/Location";
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton";
+import { LoyaltyCard } from "@/components/sections/LoyaltyCard";
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
       <Header />
       <main className="flex-grow">
         <Hero />
+        <LoyaltyCard />
         <BookingSection />
         <Pricing />
         <Gallery />
