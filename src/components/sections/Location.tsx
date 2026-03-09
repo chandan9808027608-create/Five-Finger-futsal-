@@ -1,9 +1,10 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation, Map } from "lucide-react";
+import { MapPin, Navigation } from "lucide-react";
 
 export function Location() {
   const gokarneshworLocation = "https://maps.app.goo.gl/R4kS7FwdtPLHYiB16";
+  const mapEmbedUrl = `https://maps.google.com/maps?q=Gokarneshwor%2C%20Kathmandu%2C%20Nepal&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 
   return (
     <section className="py-16 sm:py-24 bg-secondary">
@@ -30,11 +31,17 @@ export function Location() {
                   </a>
                 </Button>
               </div>
-              <div className="h-64 md:h-full bg-muted flex items-center justify-center">
-                 <div className="w-full h-full bg-card/50 text-muted-foreground flex flex-col items-center justify-center gap-4">
-                   <Map className="h-16 w-16 opacity-30" />
-                   <p className="text-center p-4">Interactive map will be displayed here.</p>
-                 </div>
+              <div className="h-80 md:h-full bg-muted">
+                 <iframe
+                    src={mapEmbedUrl}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen={true}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="Five Finger Futsal & Cricksal Location"
+                ></iframe>
               </div>
             </div>
           </CardContent>
