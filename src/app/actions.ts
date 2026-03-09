@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from '@/lib/firebase';
-import { collection, query, where, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, deleteDoc } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
 import type { Booking } from '@/lib/types';
 
@@ -17,13 +17,17 @@ export async function getSlotsForDate(date: string) {
   try {
     const allTimeSlots = generateTimeSlots();
 
+    // Fetch bookings
     const bookingsRef = collection(db, 'bookings');
     const qBookings = query(bookingsRef, where('date', '==', date));
     const bookingSnap = await getDocs(qBookings);
     const bookedSlots = bookingSnap.docs.map(doc => doc.data().timeSlot);
 
-    // In a real app, you'd also fetch blocked slots
-    const blockedSlots: string[] = [];
+    // Fetch blocked slots
+    const blockedRef = collection(db, 'blocked_slots');
+    const qBlocked = query(blockedRef, where('date', '==', date));
+    const blockedSnap = await getDocs(qBlocked);
+    const blockedSlots = blockedSnap.docs.map(doc => doc.data().timeSlot);
 
     const slots = allTimeSlots.map(time => {
       const isBooked = bookedSlots.includes(time);
@@ -43,15 +47,31 @@ export async function getSlotsForDate(date: string) {
   }
 }
 
-export async function createBooking(data: Omit<Booking, 'id' | 'createdAt' | 'paymentStatus'>) {
+const getPrice = (sportType: 'Futsal' | 'Cricksal', timeSlot: string): number => {
+    const hour = parseInt(timeSlot.split(':')[0], 10);
+    const isEvening = hour >= 18; // 6 PM or later
+
+    if (sportType === 'Futsal') {
+        return isEvening ? 2000 : 1500;
+    } 
+    // Cricksal
+    return isEvening ? 2500 : 1800;
+}
+
+export async function createBooking(data: Omit<Booking, 'id' | 'createdAt' | 'paymentStatus' | 'price'>) {
     try {
+        const price = getPrice(data.sportType, data.timeSlot);
+
         await addDoc(collection(db, 'bookings'), {
             ...data,
+            price,
             paymentStatus: 'Pending',
             createdAt: serverTimestamp(),
         });
 
-        revalidatePath('/'); // Revalidate the homepage to show updated slots
+        revalidatePath('/');
+        revalidatePath('/admin');
+        revalidatePath('/admin/bookings');
 
         return { success: true, message: 'Booking confirmed! Your slot is reserved.' };
     } catch (error: any) {
@@ -73,5 +93,37 @@ export async function getBookingCount(phone: string): Promise<number> {
     } catch (error) {
         console.error('Error getting booking count:', error);
         return 0;
+    }
+}
+
+export async function blockSlot(date: string, timeSlot: string) {
+    try {
+        await addDoc(collection(db, 'blocked_slots'), { date, timeSlot });
+        revalidatePath('/admin/block-slots');
+        revalidatePath('/');
+        return { success: true };
+    } catch (error: any) {
+        return { success: false, message: error.message };
+    }
+}
+
+export async function unblockSlot(date: string, timeSlot: string) {
+    try {
+        const blockedRef = collection(db, 'blocked_slots');
+        const q = query(blockedRef, where('date', '==', date), where('timeSlot', '==', timeSlot));
+        const querySnapshot = await getDocs(q);
+        
+        if (querySnapshot.empty) {
+            return { success: false, message: "Slot not found to unblock." };
+        }
+
+        const deletePromises = querySnapshot.docs.map(docSnapshot => deleteDoc(doc(db, 'blocked_slots', docSnapshot.id)));
+        await Promise.all(deletePromises);
+        
+        revalidatePath('/admin/block-slots');
+        revalidatePath('/');
+        return { success: true };
+    } catch (error: any) {
+        return { success: false, message: error.message };
     }
 }

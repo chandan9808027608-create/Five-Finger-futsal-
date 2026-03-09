@@ -10,6 +10,7 @@ export interface Booking {
   customerName: string;
   customerPhone: string;
   paymentStatus: 'Pending' | 'Paid';
+  price: number;
   createdAt: Timestamp;
 }
 
