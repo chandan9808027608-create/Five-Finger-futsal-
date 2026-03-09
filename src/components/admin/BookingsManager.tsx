@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Loader2, AlertTriangle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function BookingsManager() {
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -25,11 +26,12 @@ export function BookingsManager() {
   useEffect(() => {
     const fetchBookings = async () => {
       if (!db) {
-          setError("Firestore is not initialized. Please check your Firebase configuration.");
+          setError("Firestore is not configured. Live data is unavailable.");
           setLoading(false);
           return;
       }
       setLoading(true);
+      setError(null);
       try {
         const bookingsRef = collection(db, "bookings");
         const q = query(bookingsRef, orderBy("createdAt", "desc"));
@@ -55,15 +57,7 @@ export function BookingsManager() {
             </div>
         );
     }
-     if (error) {
-        return (
-            <div className="flex flex-col items-center justify-center h-48 text-center">
-                <AlertTriangle className="h-10 w-10 text-destructive mb-4" />
-                <p className="font-semibold">An Error Occurred</p>
-                <p className="text-sm text-muted-foreground">{error}</p>
-            </div>
-        )
-    }
+    
     if (bookings.length === 0) {
         return <p className="text-sm text-muted-foreground text-center py-8">No bookings found.</p>;
     }
@@ -111,6 +105,13 @@ export function BookingsManager() {
           <CardTitle>Booking History</CardTitle>
         </CardHeader>
         <CardContent>
+          {error && (
+            <Alert variant="destructive" className="mb-4">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Data Source Error</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           {renderContent()}
         </CardContent>
       </Card>

@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Loader2, BadgeCent, CalendarCheck, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 
 interface DashboardStats {
@@ -39,12 +40,13 @@ export function Dashboard() {
     useEffect(() => {
         const fetchDashboardData = async () => {
             if (!db) {
-                setError("Firestore is not initialized. Please check your Firebase configuration.");
+                setError("Firestore is not configured. Live data is unavailable.");
                 setLoading(false);
                 return;
             }
 
             setLoading(true);
+            setError(null);
             try {
                 const bookingsRef = collection(db, "bookings");
 
@@ -77,29 +79,22 @@ export function Dashboard() {
         }
     }, [user]);
 
-    if (error) {
-        return (
-             <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
-                <div className="flex items-center justify-center h-full">
-                    <Card className="w-full max-w-md">
-                        <CardHeader className="text-center">
-                            <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
-                            <CardTitle className="mt-4">An Error Occurred</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-center text-muted-foreground">{error}</p>
-                        </CardContent>
-                    </Card>
-                </div>
-            </main>
-        )
-    }
-
     return (
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
             <div className="flex items-center">
                 <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
             </div>
+
+            {error && (
+                <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Data Source Error</AlertTitle>
+                    <AlertDescription>
+                        {error}
+                    </AlertDescription>
+                </Alert>
+            )}
+
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -136,7 +131,7 @@ export function Dashboard() {
                         <CardTitle>Recent Bookings</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        {loading ? <div className="text-center p-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></div> : recentBookings.length === 0 ? <p className="text-sm text-muted-foreground">No recent bookings found.</p> : (
+                        {loading ? <div className="text-center p-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></div> : recentBookings.length === 0 ? <p className="text-sm text-muted-foreground text-center py-8">No recent bookings found.</p> : (
                             <Table>
                                 <TableHeader>
                                     <TableRow>
