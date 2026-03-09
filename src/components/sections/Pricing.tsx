@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Goal, Trophy } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export function Pricing() {
   const prices = [
@@ -28,7 +29,7 @@ export function Pricing() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {prices.map((price) => (
-            <Card key={price.sport} className="flex flex-col transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
+            <Card key={price.sport} className="flex flex-col transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-primary/20">
               <CardHeader className="items-center text-center">
                 <div className="p-4 bg-primary/10 rounded-full mb-4">{price.icon}</div>
                 <CardTitle className="text-2xl font-bold font-headline">{price.sport}</CardTitle>
@@ -46,7 +47,7 @@ export function Pricing() {
                     <p className="text-sm text-muted-foreground font-medium">Evening Rate</p>
                   </div>
                 </div>
-                 <p className="mt-8 text-center text-sm text-muted-foreground font-bold">[ Pay at Venue ]</p>
+                 <Badge variant="secondary" className="mt-8">Pay at Venue</Badge>
               </CardContent>
             </Card>
           ))}

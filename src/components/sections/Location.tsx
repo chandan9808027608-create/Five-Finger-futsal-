@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation } from "lucide-react";
+import { MapPin, Navigation, Map } from "lucide-react";
 
 export function Location() {
   const gokarneshworLocation = "https://www.google.com/maps/search/?api=1&query=Gokarneshwor,Nepal";
@@ -31,8 +31,9 @@ export function Location() {
                 </Button>
               </div>
               <div className="h-64 md:h-full bg-muted flex items-center justify-center">
-                 <div className="w-full h-full bg-gray-700 text-white flex items-center justify-center">
-                   <p className="text-center p-4">Google Map will be displayed here.<br/>API key required.</p>
+                 <div className="w-full h-full bg-card/50 text-muted-foreground flex flex-col items-center justify-center gap-4">
+                   <Map className="h-16 w-16 opacity-30" />
+                   <p className="text-center p-4">Interactive map will be displayed here.</p>
                  </div>
               </div>
             </div>

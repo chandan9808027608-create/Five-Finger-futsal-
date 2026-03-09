@@ -167,7 +167,7 @@ export function BookingSection() {
           <p className="mt-4 text-lg text-muted-foreground">Select a date and choose an available time.</p>
         </div>
 
-        <Card className="p-4 sm:p-8 shadow-lg">
+        <Card className="p-4 sm:p-8 shadow-lg transition-all duration-300 hover:shadow-primary/20 hover:shadow-2xl">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
             <div className="md:col-span-1 flex flex-col items-center">
               <h3 className="text-xl font-semibold mb-4 font-headline">1. Select Date</h3>
@@ -218,9 +218,9 @@ export function BookingSection() {
                       onClick={() => handleSlotClick(slot)}
                       disabled={slot.status !== 'available'}
                       className={cn(
-                        "font-semibold text-base",
-                        slot.status === 'available' && "border-primary text-primary hover:bg-primary hover:text-primary-foreground",
-                        slot.status === 'booked' && "bg-destructive/20 text-destructive-foreground/50 cursor-not-allowed line-through",
+                        "font-semibold text-base transition-all",
+                        slot.status === 'available' && "border-primary/50 text-primary/90 hover:bg-primary hover:text-primary-foreground hover:border-primary hover:scale-105",
+                        slot.status === 'booked' && "bg-muted/50 text-muted-foreground/50 cursor-not-allowed line-through",
                         slot.status === 'blocked' && "bg-muted/50 text-muted-foreground/50 cursor-not-allowed"
                       )}
                     >

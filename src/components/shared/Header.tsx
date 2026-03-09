@@ -8,7 +8,7 @@ export function Header() {
       <div className="container flex h-14 max-w-screen-2xl items-center justify-between">
         <Logo />
         <nav className="flex items-center gap-4">
-          <Button asChild variant="ghost">
+          <Button asChild variant="outline">
             <Link href="/admin">Admin Login</Link>
           </Button>
         </nav>
