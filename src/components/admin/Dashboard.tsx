@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { Loader2, BadgeCent, CalendarCheck } from "lucide-react";
+import { Loader2, BadgeCent, CalendarCheck, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 
 
@@ -34,9 +34,16 @@ export function Dashboard() {
     const [stats, setStats] = useState<DashboardStats>({ totalRevenue: 0, bookingsToday: 0 });
     const [recentBookings, setRecentBookings] = useState<Booking[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
+            if (!db) {
+                setError("Firestore is not initialized. Please check your Firebase configuration.");
+                setLoading(false);
+                return;
+            }
+
             setLoading(true);
             try {
                 const bookingsRef = collection(db, "bookings");
@@ -56,16 +63,37 @@ export function Dashboard() {
                 const recentData = recentBookingsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
                 setRecentBookings(recentData);
 
-            } catch (error) {
-                console.error("Error fetching dashboard data: ", error);
+            } catch (e: any) {
+                console.error("Error fetching dashboard data: ", e);
+                setError(e.message || "Failed to fetch dashboard data.");
             } finally {
                 setLoading(false);
             }
         };
         if (user) {
             fetchDashboardData();
+        } else {
+            setLoading(false);
         }
     }, [user]);
+
+    if (error) {
+        return (
+             <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
+                <div className="flex items-center justify-center h-full">
+                    <Card className="w-full max-w-md">
+                        <CardHeader className="text-center">
+                            <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
+                            <CardTitle className="mt-4">An Error Occurred</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-center text-muted-foreground">{error}</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </main>
+        )
+    }
 
     return (
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">

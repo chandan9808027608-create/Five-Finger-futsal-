@@ -39,6 +39,16 @@ export function ForgotPasswordForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
+    if (!auth) {
+      toast({
+        variant: "destructive",
+        title: "Firebase Not Configured",
+        description: "Password reset is disabled because Firebase is not configured.",
+        duration: 9000
+      });
+      setIsLoading(false);
+      return;
+    }
     try {
       await sendPasswordResetEmail(auth, values.email);
       toast({
@@ -78,13 +88,13 @@ export function ForgotPasswordForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="admin@example.com" {...field} />
+                <Input placeholder="admin@example.com" {...field} disabled={!auth} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" className="w-full" disabled={isLoading || !auth}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Send Reset Email
         </Button>

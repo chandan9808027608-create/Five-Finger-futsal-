@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
@@ -42,6 +43,16 @@ export function LoginForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
+    if (!auth) {
+      toast({
+        variant: "destructive",
+        title: "Firebase Not Configured",
+        description: "Admin login is disabled because Firebase is not configured. Please check your environment variables.",
+        duration: 9000
+      });
+      setIsLoading(false);
+      return;
+    }
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
@@ -50,7 +61,7 @@ export function LoginForm() {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message || "An unknown error occurred.",
+        description: "Please create an admin user in your Firebase Authentication console.",
       });
     } finally {
       setIsLoading(false);
@@ -58,6 +69,15 @@ export function LoginForm() {
   }
 
   return (
+    <>
+    {!auth && (
+        <Alert variant="destructive" className="mb-4">
+            <AlertTitle>Admin Login Disabled</AlertTitle>
+            <AlertDescription>
+                Firebase is not configured. Please add your Firebase project credentials to enable the admin panel.
+            </AlertDescription>
+        </Alert>
+    )}
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
@@ -67,7 +87,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="admin@example.com" {...field} />
+                <Input placeholder="admin@example.com" {...field} disabled={!auth} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -85,17 +105,18 @@ export function LoginForm() {
                     </Link>
                 </div>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
+                <Input type="password" placeholder="••••••••" {...field} disabled={!auth} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" className="w-full" disabled={isLoading || !auth}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Log In
         </Button>
       </form>
     </Form>
+    </>
   );
 }

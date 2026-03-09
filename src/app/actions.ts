@@ -14,6 +14,11 @@ const generateTimeSlots = () => {
 };
 
 export async function getSlotsForDate(date: string) {
+  if (!db) {
+    console.error("Firestore is not initialized. Check your Firebase configuration.");
+    // Return a default state to avoid breaking the UI completely
+    return generateTimeSlots().map(time => ({ time, status: 'available' as const }));
+  }
   try {
     const allTimeSlots = generateTimeSlots();
 
@@ -59,6 +64,9 @@ const getPrice = (sportType: 'Futsal' | 'Cricksal', timeSlot: string): number =>
 }
 
 export async function createBooking(data: Omit<Booking, 'id' | 'createdAt' | 'paymentStatus' | 'price'>) {
+    if (!db) {
+        return { success: false, message: 'Firebase is not configured. Booking is disabled.' };
+    }
     try {
         const price = getPrice(data.sportType, data.timeSlot);
 
@@ -81,6 +89,10 @@ export async function createBooking(data: Omit<Booking, 'id' | 'createdAt' | 'pa
 }
 
 export async function getBookingCount(phone: string): Promise<number> {
+    if (!db) {
+        console.error("Firestore is not initialized. Cannot get booking count.");
+        return 0;
+    }
     if (!phone || !/^\d{7,10}$/.test(phone)) {
         return 0;
     }
@@ -97,6 +109,9 @@ export async function getBookingCount(phone: string): Promise<number> {
 }
 
 export async function blockSlot(date: string, timeSlot: string) {
+    if (!db) {
+        return { success: false, message: 'Firebase is not configured. Cannot block slot.' };
+    }
     try {
         await addDoc(collection(db, 'blocked_slots'), { date, timeSlot });
         revalidatePath('/admin/block-slots');
@@ -108,6 +123,9 @@ export async function blockSlot(date: string, timeSlot: string) {
 }
 
 export async function unblockSlot(date: string, timeSlot: string) {
+    if (!db) {
+        return { success: false, message: 'Firebase is not configured. Cannot unblock slot.' };
+    }
     try {
         const blockedRef = collection(db, 'blocked_slots');
         const q = query(blockedRef, where('date', '==', date), where('timeSlot', '==', timeSlot));
