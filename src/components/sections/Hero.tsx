@@ -23,9 +23,9 @@ export function Hero() {
           data-ai-hint={heroImage.imageHint}
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/60 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
       <div className="relative z-10 max-w-5xl px-4 drop-shadow-xl">
-        <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl font-headline">
+        <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
           Book Your Game Instantly
         </h1>
         <p className="mt-6 max-w-3xl mx-auto text-lg text-primary-foreground/80 md:text-xl">

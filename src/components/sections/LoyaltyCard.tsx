@@ -10,7 +10,7 @@ export function LoyaltyCard() {
             <div className="p-3 bg-primary-foreground/20 rounded-full">
                 <Gift className="h-8 w-8 text-primary-foreground" />
             </div>
-            <CardTitle className="text-2xl font-headline text-primary-foreground">Loyalty Scheme</CardTitle>
+            <CardTitle className="text-2xl text-primary-foreground">Loyalty Scheme</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-lg font-medium">
