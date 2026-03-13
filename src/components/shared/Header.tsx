@@ -3,9 +3,13 @@
 import Link from 'next/link';
 import { Logo } from './Logo';
 import { Button } from '@/components/ui/button';
+import { useUser } from '@/firebase/auth/use-user';
+import { Skeleton } from '../ui/skeleton';
 
 export function Header() {
-    const handleScrollTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const { user, loading } = useUser();
+  
+  const handleScrollTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -24,9 +28,16 @@ export function Header() {
           <Link href="#location" onClick={handleScrollTo('location')} className="hidden sm:inline-block text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
             Location
           </Link>
-          <Button asChild variant="outline">
-            <Link href="/admin">Admin Panel</Link>
-          </Button>
+          {loading ? 
+            <Skeleton className="h-10 w-28" /> :
+            (
+             <Button asChild variant="outline">
+              <Link href={user ? "/admin" : "/login"}>
+                {user ? "Admin Panel" : "Admin Login"}
+              </Link>
+            </Button>
+           )
+          }
         </nav>
       </div>
     </header>
