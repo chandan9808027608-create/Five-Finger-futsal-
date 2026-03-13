@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { format, addDays } from 'date-fns';
 import { Calendar as CalendarIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,27 +14,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { TimeSlot } from '@/lib/types';
 import { Card, CardContent } from '../ui/card';
-
-// This is now a local simulation. The real app uses server actions.
-const generateTimeSlotsForDate = (date: Date): TimeSlot[] => {
-  const slots = [];
-  // Use a simple hash of the date to make the demo data pseudo-random but consistent
-  const dayOfMonth = date.getDate();
-  for (let i = 6; i < 22; i++) {
-    const time = `${String(i).padStart(2, '0')}:00`;
-    let status: 'available' | 'booked' | 'blocked' = 'available';
-
-    // Make some slots consistently booked or blocked for demo purposes
-    if ((dayOfMonth + i) % 7 === 0) {
-      status = 'booked';
-    } else if ((dayOfMonth + i) % 11 === 0) {
-      status = 'blocked';
-    }
-
-    slots.push({ time, status });
-  }
-  return slots;
-};
+import { getSlotsForDate, blockSlot, unblockSlot } from '@/app/actions';
 
 export function SlotManager() {
   const [date, setDate] = useState<Date | undefined>(new Date());
@@ -42,31 +22,54 @@ export function SlotManager() {
   const [loading, setLoading] = useState(true);
   const [updatingSlot, setUpdatingSlot] = useState<string | null>(null);
   const { toast } = useToast();
+
+  const fetchSlots = useCallback(async (selectedDate: Date) => {
+    setLoading(true);
+    const dateString = format(selectedDate, 'yyyy-MM-dd');
+    try {
+      const fetchedSlots = await getSlotsForDate(dateString);
+      setSlots(fetchedSlots);
+    } catch (error) {
+      toast({ variant: 'destructive', title: 'Failed to load slots.' });
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
   
   useEffect(() => {
-    if (!date) return;
-    setLoading(true);
-    // Simulate fetching data for the selected date
-    setTimeout(() => {
-      const generatedSlots = generateTimeSlotsForDate(date); 
-      setSlots(generatedSlots);
-      setLoading(false);
-    }, 500);
-  }, [date]);
+    if (date) {
+      fetchSlots(date);
+    }
+  }, [date, fetchSlots]);
 
   const handleSlotClick = async (slot: TimeSlot) => {
     if (!date) return;
     setUpdatingSlot(slot.time);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 300));
+    const dateString = format(date, 'yyyy-MM-dd');
+    let result: { success: boolean; message?: string; };
 
     if (slot.status === 'available') {
-        toast({ title: "Slot Blocked", description: `Slot ${slot.time} on ${format(date, "PPP")} has been blocked.` });
-        setSlots(prevSlots => prevSlots.map(s => s.time === slot.time ? {...s, status: 'blocked'} : s));
+        result = await blockSlot(dateString, slot.time);
+        if (result.success) {
+            toast({ title: "Slot Blocked", description: `Slot ${slot.time} on ${format(date, "PPP")} has been blocked.` });
+        }
     } else if (slot.status === 'blocked') {
-        toast({ title: "Slot Unblocked", description: `Slot ${slot.time} on ${format(date, "PPP")} is now available.` });
-        setSlots(prevSlots => prevSlots.map(s => s.time === slot.time ? {...s, status: 'available'} : s));
+        result = await unblockSlot(dateString, slot.time);
+         if (result.success) {
+            toast({ title: "Slot Unblocked", description: `Slot ${slot.time} on ${format(date, "PPP")} is now available.` });
+        }
+    } else {
+        // Booked slot, do nothing.
+        setUpdatingSlot(null);
+        return;
+    }
+
+    if (result.success) {
+        // Re-fetch slots to get the latest state
+        await fetchSlots(date);
+    } else {
+        toast({ variant: 'destructive', title: 'Operation Failed', description: result.message });
     }
     
     setUpdatingSlot(null);

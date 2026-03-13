@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -14,26 +15,56 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { BadgeCent, CalendarCheck } from "lucide-react";
+import { BadgeCent, CalendarCheck, Loader2 } from "lucide-react";
 import type { Booking } from "@/lib/types";
 import { format } from "date-fns";
+import { getDashboardData } from "@/app/actions";
+import { Skeleton } from "../ui/skeleton";
 
-// Static data
-const staticStats = {
-    totalRevenue: 125000,
-    bookingsToday: 8,
-};
-
-const staticRecentBookings: Omit<Booking, 'createdAt' | 'paymentStatus'>[] = [
-    { id: '1', customerName: 'Ramesh Thapa', customerPhone: '9841000001', sportType: 'Futsal', date: new Date().toISOString(), timeSlot: '18:00', price: 2000 },
-    { id: '2', customerName: 'Sita Sharma', customerPhone: '9841000002', sportType: 'Cricksal', date: new Date().toISOString(), timeSlot: '19:00', price: 2500 },
-    { id: '3', customerName: 'Hari Bahadur', customerPhone: '9841000003', sportType: 'Futsal', date: new Date().toISOString(), timeSlot: '20:00', price: 2000 },
-    { id: '4', customerName: 'Gita Nepali', customerPhone: '9841000004', sportType: 'Futsal', date: new Date().toISOString(), timeSlot: '09:00', price: 1500 },
-    { id: '5', customerName: 'John Doe', customerPhone: '9841000005', sportType: 'Cricksal', date: new Date().toISOString(), timeSlot: '10:00', price: 1800 },
-];
-
+type DashboardData = {
+    totalRevenue: number;
+    bookingsToday: number;
+    recentBookings: Omit<Booking, 'createdAt' | 'paymentStatus'>[]
+}
 
 export function Dashboard() {
+    const [data, setData] = useState<DashboardData | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            const dashboardData = await getDashboardData();
+            setData(dashboardData);
+            setLoading(false);
+        }
+        fetchData();
+    }, []);
+
+    if (loading || !data) {
+        return (
+            <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
+                 <div className="flex items-center">
+                    <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <Card><CardHeader><Skeleton className="h-4 w-24" /></CardHeader><CardContent><Skeleton className="h-8 w-32" /></CardContent></Card>
+                    <Card><CardHeader><Skeleton className="h-4 w-24" /></CardHeader><CardContent><Skeleton className="h-8 w-16" /></CardContent></Card>
+                </div>
+                <div>
+                    <Card>
+                        <CardHeader><CardTitle>Recent Bookings</CardTitle></CardHeader>
+                        <CardContent>
+                            <div className="space-y-4">
+                                {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </main>
+        )
+    }
+
     return (
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
             <div className="flex items-center">
@@ -47,7 +78,7 @@ export function Dashboard() {
                         <BadgeCent className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">NPR {staticStats.totalRevenue.toLocaleString()}</div>
+                        <div className="text-2xl font-bold">NPR {data.totalRevenue.toLocaleString()}</div>
                         <p className="text-xs text-muted-foreground">All-time revenue from bookings</p>
                     </CardContent>
                 </Card>
@@ -57,7 +88,7 @@ export function Dashboard() {
                         <CalendarCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">+{staticStats.bookingsToday}</div>
+                        <div className="text-2xl font-bold">+{data.bookingsToday}</div>
                         <p className="text-xs text-muted-foreground">New bookings scheduled for today</p>
                     </CardContent>
                 </Card>
@@ -79,7 +110,7 @@ export function Dashboard() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {staticRecentBookings.map(booking => (
+                                {data.recentBookings.length > 0 ? data.recentBookings.map(booking => (
                                     <TableRow key={booking.id}>
                                         <TableCell>
                                             <div className="font-medium">{booking.customerName}</div>
@@ -90,7 +121,11 @@ export function Dashboard() {
                                         <TableCell>{booking.timeSlot}</TableCell>
                                         <TableCell>NPR {booking.price.toLocaleString()}</TableCell>
                                     </TableRow>
-                                ))}
+                                )) : (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="text-center h-24">No recent bookings found.</TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </CardContent>
