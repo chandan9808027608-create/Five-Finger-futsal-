@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "heroNightFutsal",
-      "description": "A futsal ground at night, brightly lit.",
-      "imageUrl": "https://images.unsplash.com/photo-1752718315661-20e1472d91b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmdXRzYWwlMjBuaWdodHxlbnwwfHx8fDE3NzI1MzgxMTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "futsal night"
+      "description": "A grand football stadium under the lights.",
+      "imageUrl": "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "football stadium"
     },
     {
       "id": "gallery1",
