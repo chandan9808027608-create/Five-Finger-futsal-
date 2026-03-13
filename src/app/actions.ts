@@ -15,7 +15,6 @@ const generateTimeSlots = () => {
 
 export async function getSlotsForDate(date: string) {
   if (!db) {
-    console.error("Firestore is not initialized. Check your Firebase configuration.");
     // Return a default state to avoid breaking the UI completely
     return generateTimeSlots().map(time => ({ time, status: 'available' as const }));
   }
@@ -90,7 +89,6 @@ export async function createBooking(data: Omit<Booking, 'id' | 'createdAt' | 'pa
 
 export async function getBookingCount(phone: string): Promise<number> {
     if (!db) {
-        console.error("Firestore is not initialized. Cannot get booking count.");
         return 0;
     }
     if (!phone || !/^\d{7,10}$/.test(phone)) {
