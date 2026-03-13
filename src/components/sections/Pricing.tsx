@@ -24,15 +24,15 @@ export function Pricing() {
     <section className="py-16 sm:py-24 bg-secondary">
       <div className="container max-w-7xl">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Our Pricing</h2>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl font-headline">Our Pricing</h2>
           <p className="mt-4 text-lg text-muted-foreground">Simple and transparent hourly rates.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {prices.map((price) => (
-            <Card key={price.sport} className="flex flex-col transition-all duration-300 hover:scale-[1.03] hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/20">
+            <Card key={price.sport} className="flex flex-col transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10">
               <CardHeader className="items-center text-center">
                 <div className="p-4 bg-primary/10 rounded-full mb-4">{price.icon}</div>
-                <CardTitle className="text-2xl font-bold">{price.sport}</CardTitle>
+                <CardTitle className="text-2xl font-bold font-headline">{price.sport}</CardTitle>
                 <CardDescription className="text-base">{price.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow flex flex-col justify-center items-center text-center">

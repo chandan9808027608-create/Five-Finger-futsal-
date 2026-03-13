@@ -153,14 +153,14 @@ export function BookingSection() {
     <section id="booking-section" className="py-16 sm:py-24 bg-background">
       <div className="container max-w-7xl">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Book Your Slot</h2>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl font-headline">Book Your Slot</h2>
           <p className="mt-4 text-lg text-muted-foreground">Select a date and choose an available time.</p>
         </div>
 
-        <Card className="p-4 sm:p-8 shadow-lg transition-all duration-300 hover:shadow-primary/20 hover:shadow-2xl">
+        <Card className="p-4 sm:p-8 shadow-lg transition-all duration-300 hover:shadow-primary/10 hover:shadow-2xl border-transparent hover:border-primary/20">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
             <div className="md:col-span-1 flex flex-col items-center">
-              <h3 className="text-xl font-semibold mb-4">1. Select Date</h3>
+              <h3 className="text-xl font-semibold mb-4 font-headline">1. Select Date</h3>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -188,7 +188,7 @@ export function BookingSection() {
 
             <div className="md:col-span-2">
               <div className='flex justify-between items-baseline mb-4'>
-                  <h3 className="text-xl font-semibold">2. Select Time Slot</h3>
+                  <h3 className="text-xl font-semibold font-headline">2. Select Time Slot</h3>
                   <p className="text-sm text-muted-foreground">
                     {date ? `${availableSlotsCount} slots available on ${format(date, "MMMM d")}` : 'Select a date to see slots'}
                   </p>
@@ -209,7 +209,7 @@ export function BookingSection() {
                       disabled={slot.status !== 'available'}
                       className={cn(
                         "font-semibold text-base transition-all duration-200",
-                        slot.status === 'available' && "border-primary/50 text-primary/90 hover:bg-primary hover:text-primary-foreground hover:border-primary hover:scale-110",
+                        slot.status === 'available' && "border-border text-foreground/80 hover:border-primary hover:bg-primary/10 hover:text-primary hover:shadow-lg hover:shadow-primary/20 hover:scale-105",
                         slot.status === 'booked' && "bg-muted text-muted-foreground cursor-not-allowed line-through",
                         slot.status === 'blocked' && "bg-muted text-muted-foreground cursor-not-allowed"
                       )}
@@ -226,7 +226,7 @@ export function BookingSection() {
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle className="text-2xl">Confirm Your Booking</DialogTitle>
+              <DialogTitle className="text-2xl font-headline">Confirm Your Booking</DialogTitle>
               <DialogDescription>
                 You are booking for {selectedSlot} on {date ? format(date, "PPP") : ""}. Fill in your details below.
               </DialogDescription>
