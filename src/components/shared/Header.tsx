@@ -25,7 +25,7 @@ export function Header() {
             Location
           </Link>
           <Button asChild variant="outline">
-            <Link href="/admin">Admin Login</Link>
+            <Link href="/admin">Admin Panel</Link>
           </Button>
         </nav>
       </div>

@@ -1,10 +1,7 @@
 "use client";
 
-import { useAuth } from "@/context/AuthProvider";
-import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
 import {
-  LogOut,
   LayoutDashboard,
   CalendarCheck,
   CalendarX,
@@ -18,23 +15,13 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
   SidebarInset,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
   const pathname = usePathname();
-
-  const handleLogout = async () => {
-    logout();
-  };
-
-  if (!user) {
-    return null; // AuthProvider handles redirection
-  }
 
   const isActive = (route: string) => pathname === route;
 
@@ -72,22 +59,6 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
-          <div className="p-2 flex flex-col gap-2">
-            <div className="flex items-center gap-2 p-2 rounded-md bg-secondary">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
-                {user.email?.charAt(0).toUpperCase()}
-              </div>
-              <span className="text-sm font-medium truncate group-data-[collapsible=icon]:hidden">
-                {user.email}
-              </span>
-            </div>
-            <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>Logout</span>
-            </Button>
-          </div>
-        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
