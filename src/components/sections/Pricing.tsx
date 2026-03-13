@@ -21,7 +21,7 @@ export function Pricing() {
   ];
 
   return (
-    <section className="py-16 sm:py-24 bg-secondary">
+    <section id="pricing" className="py-16 sm:py-24 bg-secondary">
       <div className="container max-w-7xl">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl font-headline">Our Pricing</h2>
