@@ -3,10 +3,10 @@ import { Gift } from "lucide-react";
 
 export function LoyaltyCard() {
   return (
-    <section className="pt-16 sm:pt-0 pb-16 sm:pb-0">
-      <div className="container max-w-7xl">
-        <Card className="bg-gradient-to-r from-primary/90 to-accent/90 text-primary-foreground border-0 shadow-2xl shadow-primary/20">
-          <CardHeader className="flex-row items-center gap-4">
+    <section className="py-16 sm:py-0 sm:-mt-20 z-10 relative">
+      <div className="container max-w-5xl">
+        <Card className="bg-gradient-to-r from-primary/90 to-primary text-primary-foreground border-0 shadow-2xl shadow-primary/20">
+          <CardHeader className="flex-row items-center gap-4 pb-4">
             <div className="p-3 bg-primary-foreground/20 rounded-full">
                 <Gift className="h-8 w-8 text-primary-foreground" />
             </div>
