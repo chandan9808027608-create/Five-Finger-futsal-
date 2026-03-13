@@ -1,9 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import type { Booking } from "@/lib/types";
 import {
   Table,
   TableHeader,
@@ -14,87 +10,21 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
-import { Loader2, AlertTriangle } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { format, subDays } from "date-fns";
+import type { Booking } from "@/lib/types";
+
+// Static data
+const staticBookings: (Omit<Booking, 'createdAt'>)[] = [
+    { id: '1', date: format(new Date(), "yyyy-MM-dd"), timeSlot: '18:00', customerName: 'Ramesh Thapa', customerPhone: '9841000001', sportType: 'Futsal', price: 2000, paymentStatus: 'Paid' },
+    { id: '2', date: format(new Date(), "yyyy-MM-dd"), timeSlot: '19:00', customerName: 'Sita Sharma', customerPhone: '9841000002', sportType: 'Cricksal', price: 2500, paymentStatus: 'Pending' },
+    { id: '3', date: format(subDays(new Date(), 1), "yyyy-MM-dd"), timeSlot: '20:00', customerName: 'Hari Bahadur', customerPhone: '9841000003', sportType: 'Futsal', price: 2000, paymentStatus: 'Paid' },
+    { id: '4', date: format(subDays(new Date(), 1), "yyyy-MM-dd"), timeSlot: '09:00', customerName: 'Gita Nepali', customerPhone: '9841000004', sportType: 'Futsal', price: 1500, paymentStatus: 'Paid' },
+    { id: '5', date: format(subDays(new Date(), 2), "yyyy-MM-dd"), timeSlot: '10:00', customerName: 'John Doe', customerPhone: '9841000005', sportType: 'Cricksal', price: 1800, paymentStatus: 'Pending' },
+    { id: '6', date: format(subDays(new Date(), 3), "yyyy-MM-dd"), timeSlot: '14:00', customerName: 'Jane Smith', customerPhone: '9841000006', sportType: 'Futsal', price: 1500, paymentStatus: 'Paid' },
+];
+
 
 export function BookingsManager() {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchBookings = async () => {
-      if (!db) {
-          setError("Firestore is not configured. Live data is unavailable.");
-          setLoading(false);
-          return;
-      }
-      setLoading(true);
-      setError(null);
-      try {
-        const bookingsRef = collection(db, "bookings");
-        const q = query(bookingsRef, orderBy("createdAt", "desc"));
-        const querySnapshot = await getDocs(q);
-        const bookingsData = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Booking));
-        setBookings(bookingsData);
-      } catch (e: any) {
-        console.error("Error fetching bookings: ", e);
-        setError(e.message || "Failed to fetch bookings.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchBookings();
-  }, []);
-
-  const renderContent = () => {
-    if (loading) {
-        return (
-            <div className="flex justify-center items-center h-48">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-    
-    if (bookings.length === 0) {
-        return <p className="text-sm text-muted-foreground text-center py-8">No bookings found.</p>;
-    }
-    return (
-        <Table>
-            <TableHeader>
-            <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Sport</TableHead>
-                <TableHead className="text-right">Price</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-            </TableRow>
-            </TableHeader>
-            <TableBody>
-            {bookings.map((booking) => (
-                <TableRow key={booking.id}>
-                <TableCell>{format(new Date(booking.date), "PPP")}</TableCell>
-                <TableCell>{booking.timeSlot}</TableCell>
-                <TableCell>{booking.customerName}</TableCell>
-                <TableCell>{booking.customerPhone}</TableCell>
-                <TableCell>{booking.sportType}</TableCell>
-                <TableCell className="text-right">NPR {booking.price.toLocaleString()}</TableCell>
-                <TableCell className="text-center">
-                    <Badge variant={booking.paymentStatus === 'Paid' ? 'default' : 'secondary'}>
-                    {booking.paymentStatus}
-                    </Badge>
-                </TableCell>
-                </TableRow>
-            ))}
-            </TableBody>
-        </Table>
-    );
-  }
-
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
        <div className="flex items-center">
@@ -105,14 +35,36 @@ export function BookingsManager() {
           <CardTitle>Booking History</CardTitle>
         </CardHeader>
         <CardContent>
-          {error && (
-            <Alert variant="destructive" className="mb-4">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Data Source Error</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-          {renderContent()}
+          <Table>
+              <TableHeader>
+              <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Sport</TableHead>
+                  <TableHead className="text-right">Price</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+              </TableRow>
+              </TableHeader>
+              <TableBody>
+              {staticBookings.map((booking) => (
+                  <TableRow key={booking.id}>
+                  <TableCell>{format(new Date(booking.date), "PPP")}</TableCell>
+                  <TableCell>{booking.timeSlot}</TableCell>
+                  <TableCell>{booking.customerName}</TableCell>
+                  <TableCell>{booking.customerPhone}</TableCell>
+                  <TableCell>{booking.sportType}</TableCell>
+                  <TableCell className="text-right">NPR {booking.price.toLocaleString()}</TableCell>
+                  <TableCell className="text-center">
+                      <Badge variant={booking.paymentStatus === 'Paid' ? 'default' : 'secondary'}>
+                      {booking.paymentStatus}
+                      </Badge>
+                  </TableCell>
+                  </TableRow>
+              ))}
+              </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </main>

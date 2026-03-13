@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { format, addDays } from 'date-fns';
 import { Calendar as CalendarIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,12 +14,24 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { TimeSlot } from '@/lib/types';
 import { Card, CardContent } from '../ui/card';
-import { getSlotsForDate, blockSlot, unblockSlot } from '@/app/actions';
 
-const generateTimeSlots = () => {
+// This is now a local simulation. The real app uses server actions.
+const generateTimeSlotsForDate = (date: Date): TimeSlot[] => {
   const slots = [];
+  // Use a simple hash of the date to make the demo data pseudo-random but consistent
+  const dayOfMonth = date.getDate();
   for (let i = 6; i < 22; i++) {
-    slots.push(`${String(i).padStart(2, '0')}:00`);
+    const time = `${String(i).padStart(2, '0')}:00`;
+    let status: 'available' | 'booked' | 'blocked' = 'available';
+
+    // Make some slots consistently booked or blocked for demo purposes
+    if ((dayOfMonth + i) % 7 === 0) {
+      status = 'booked';
+    } else if ((dayOfMonth + i) % 11 === 0) {
+      status = 'blocked';
+    }
+
+    slots.push({ time, status });
   }
   return slots;
 };
@@ -30,50 +42,41 @@ export function SlotManager() {
   const [loading, setLoading] = useState(true);
   const [updatingSlot, setUpdatingSlot] = useState<string | null>(null);
   const { toast } = useToast();
-  const allTimeSlots = useMemo(() => generateTimeSlots(), []);
   
-  const fetchDateSlots = useCallback(async (d: Date | undefined) => {
-    if (!d) return;
-    setLoading(true);
-    const dateString = format(d, 'yyyy-MM-dd');
-    try {
-      const fetchedSlots = await getSlotsForDate(dateString);
-      setSlots(fetchedSlots);
-    } catch {
-      toast({ variant: "destructive", title: "Failed to load slots." });
-    } finally {
-      setLoading(false);
-    }
-  }, [toast]);
-
   useEffect(() => {
-    fetchDateSlots(date);
-  }, [date, fetchDateSlots]);
+    if (!date) return;
+    setLoading(true);
+    // Simulate fetching data for the selected date
+    setTimeout(() => {
+      const generatedSlots = generateTimeSlotsForDate(date); 
+      setSlots(generatedSlots);
+      setLoading(false);
+    }, 500);
+  }, [date]);
 
   const handleSlotClick = async (slot: TimeSlot) => {
     if (!date) return;
     setUpdatingSlot(slot.time);
-    const dateString = format(date, 'yyyy-MM-dd');
+    
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 300));
 
     if (slot.status === 'available') {
-        const res = await blockSlot(dateString, slot.time);
-        if (res.success) {
-            toast({ title: "Slot Blocked", description: `Slot ${slot.time} on ${format(date, "PPP")} has been blocked.` });
-        } else {
-            toast({ variant: "destructive", title: "Failed to block slot", description: res.message });
-        }
+        toast({ title: "Slot Blocked", description: `Slot ${slot.time} on ${format(date, "PPP")} has been blocked.` });
+        setSlots(prevSlots => prevSlots.map(s => s.time === slot.time ? {...s, status: 'blocked'} : s));
     } else if (slot.status === 'blocked') {
-        const res = await unblockSlot(dateString, slot.time);
-        if (res.success) {
-            toast({ title: "Slot Unblocked", description: `Slot ${slot.time} on ${format(date, "PPP")} is now available.` });
-        } else {
-            toast({ variant: "destructive", title: "Failed to unblock slot", description: res.message });
-        }
+        toast({ title: "Slot Unblocked", description: `Slot ${slot.time} on ${format(date, "PPP")} is now available.` });
+        setSlots(prevSlots => prevSlots.map(s => s.time === slot.time ? {...s, status: 'available'} : s));
     }
-    // Re-fetch slots to update UI
-    await fetchDateSlots(date);
+    
     setUpdatingSlot(null);
   };
+
+  const allTimeSlots = useMemo(() => {
+    const slots = [];
+    for (let i = 6; i < 22; i++) slots.push(`${String(i).padStart(2, '0')}:00`);
+    return slots;
+  }, []);
 
   const availableSlotsCount = slots.filter(s => s.status === 'available').length;
 

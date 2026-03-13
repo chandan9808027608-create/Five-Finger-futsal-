@@ -48,7 +48,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (loading) return;
 
     const isAdminRoute = pathname.startsWith('/admin');
-    const isLoginPage = pathname === '/admin/login' || pathname === '/admin/forgot-password';
+    const isLoginPage = pathname === '/admin/login';
 
     if (isAdminRoute && !user && !isLoginPage) {
       // If on an admin route without being logged in (and not on a public admin page), redirect to login.
@@ -85,7 +85,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [router]);
 
   // Shows a loading spinner on protected admin pages while auth state is being determined.
-  if (loading && pathname.startsWith('/admin') && pathname !== '/admin/login' && pathname !== '/admin/forgot-password') {
+  if (loading && pathname.startsWith('/admin') && pathname !== '/admin/login') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
