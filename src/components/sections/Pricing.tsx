@@ -1,12 +1,34 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Goal, Trophy } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { getPricing } from "@/app/actions";
+"use client";
 
-export async function Pricing() {
-  const currentPrices = await getPricing();
-  
-  const prices = [
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Goal, Trophy, Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { getPricing } from "@/lib/firebase-actions";
+import { useFirestore } from '@/firebase/provider';
+
+type Prices = {
+    futsalWeekday: number;
+    futsalSaturday: number;
+    cricksalWeekday: number;
+    cricksalSaturday: number;
+};
+
+export function Pricing() {
+  const firestore = useFirestore();
+  const [currentPrices, setCurrentPrices] = useState<Prices | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (firestore) {
+      getPricing(firestore).then(prices => {
+        setCurrentPrices(prices);
+        setLoading(false);
+      });
+    }
+  }, [firestore]);
+
+  const priceData = currentPrices ? [
     {
       sport: "Futsal",
       weekdayRate: `NPR ${currentPrices.futsalWeekday.toLocaleString()}/hr`,
@@ -21,7 +43,7 @@ export async function Pricing() {
       description: "Weekday vs. Saturday rates.",
       icon: <Trophy className="h-8 w-8 text-primary" />,
     },
-  ];
+  ] : [];
 
   return (
     <section id="pricing" className="py-16 sm:py-24 bg-secondary">
@@ -31,7 +53,11 @@ export async function Pricing() {
           <p className="mt-4 text-lg text-muted-foreground">Simple and transparent hourly rates.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {prices.map((price) => (
+          {loading ? (
+             <Card className="md:col-span-2 flex justify-center items-center p-10">
+                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+             </Card>
+          ) : priceData.map((price) => (
             <Card key={price.sport} className="flex flex-col transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10">
               <CardHeader className="items-center text-center">
                 <div className="p-4 bg-primary/10 rounded-full mb-4">{price.icon}</div>

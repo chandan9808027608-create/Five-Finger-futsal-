@@ -6,9 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, AlertCircle } from "lucide-react";
-import { getPricing, updatePricing } from "@/app/actions";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Loader2 } from "lucide-react";
+import { getPricing, updatePricing } from "@/lib/firebase-actions";
+import { useFirestore } from "@/firebase/provider";
 
 type Prices = {
   futsalWeekday: number;
@@ -19,46 +19,48 @@ type Prices = {
 
 export function PricingManager() {
   const { toast } = useToast();
+  const firestore = useFirestore();
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [prices, setPrices] = useState<Prices | null>(null);
 
   useEffect(() => {
-    getPricing().then(data => {
-      setPrices(data);
-      setIsLoading(false);
-    });
-  }, []);
+    if (firestore) {
+      getPricing(firestore).then(data => {
+        setPrices(data);
+        setIsLoading(false);
+      });
+    }
+  }, [firestore]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!prices) return;
     const { name, value } = e.target;
-    // Ensure value is not empty before converting to number
     const numericValue = value === '' ? 0 : Number(value);
     setPrices(prev => ({ ...prev!, [name]: numericValue }));
   };
 
   const handleSave = async () => {
-    if (!prices) return;
+    if (!prices || !firestore) return;
     setIsSaving(true);
-    const result = await updatePricing(prices);
-    setIsSaving(false);
-
-    if (result.success) {
+    try {
+      await updatePricing(firestore, prices);
       toast({
         title: "Prices Updated",
-        description: "The new rates have been saved and the homepage is updated.",
+        description: "The new rates have been saved and will be live on your site.",
       });
-    } else {
+    } catch (error) {
        toast({
         variant: "destructive",
         title: "Update Failed",
         description: "Could not save the new prices.",
       });
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  if (isLoading) {
+  if (isLoading || !firestore) {
     return (
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
             <div className="flex items-center">
@@ -88,7 +90,7 @@ export function PricingManager() {
             <Card>
                 <CardHeader>
                     <CardTitle>Error</CardTitle>
-                    <CardDescription>Could not load pricing data.</CardDescription>
+                    <CardDescription>Could not load pricing data. Default values are shown.</CardDescription>
                 </CardHeader>
             </Card>
         </main>
@@ -104,18 +106,10 @@ export function PricingManager() {
             <CardHeader>
                 <CardTitle>Set Your Rates</CardTitle>
                 <CardDescription>
-                    Update the hourly rates for different sports and days. Click save to apply changes.
+                    Update the hourly rates for different sports and days. Your changes are saved permanently.
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="space-y-4 mb-6">
-                  <Alert>
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>
-                      These changes are for demonstration purposes and will reset if the server restarts. A database is needed for permanent storage.
-                    </AlertDescription>
-                  </Alert>
-                </div>
                 <div className="grid md:grid-cols-2 gap-8 max-w-4xl">
                     <Card className="p-6">
                         <CardTitle className="text-xl mb-4">Futsal</CardTitle>

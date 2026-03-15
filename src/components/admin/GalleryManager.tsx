@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { getGalleryImages, addGalleryImage, removeGalleryImage } from "@/app/actions";
+import { getGalleryImages, addGalleryImage, removeGalleryImage } from "@/lib/firebase-actions";
 import { Loader2, Trash2, PlusCircle, AlertCircle } from "lucide-react";
 import type { ImagePlaceholder } from "@/lib/placeholder-images";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -23,9 +23,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "../ui/skeleton";
+import { useFirestore } from "@/firebase/provider";
 
 
 export function GalleryManager() {
+  const firestore = useFirestore();
   const [images, setImages] = useState<ImagePlaceholder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
@@ -36,58 +38,52 @@ export function GalleryManager() {
   const { toast } = useToast();
 
   useEffect(() => {
-    fetchImages();
-  }, []);
+    if (!firestore) return;
 
-  const fetchImages = async () => {
-    setIsLoading(true);
-    try {
-      const fetchedImages = await getGalleryImages();
-      setImages(fetchedImages);
-    } catch (error) {
-      toast({ variant: "destructive", title: "Failed to load images." });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    const fetchImages = async () => {
+      setIsLoading(true);
+      try {
+        const fetchedImages = await getGalleryImages(firestore);
+        setImages(fetchedImages);
+      } catch (error) {
+        toast({ variant: "destructive", title: "Failed to load images." });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchImages();
+  }, [firestore, toast]);
 
   const handleAddImage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newImageUrl || !newImageDesc) {
+    if (!firestore || !newImageUrl || !newImageDesc) {
       toast({ variant: "destructive", title: "Please fill all fields." });
       return;
     }
     setIsAdding(true);
     try {
-      const result = await addGalleryImage({ imageUrl: newImageUrl, description: newImageDesc, imageHint: newImageHint });
-      if (result.success) {
-        toast({ title: "Image Added", description: "The new image has been added to your gallery." });
-        setImages(prev => [result.image, ...prev]);
-        setNewImageUrl("");
-        setNewImageDesc("");
-        setNewImageHint("");
-      } else {
-        toast({ variant: "destructive", title: "Failed to add image." });
-      }
+      const newImage = await addGalleryImage(firestore, { imageUrl: newImageUrl, description: newImageDesc, imageHint: newImageHint });
+      toast({ title: "Image Added", description: "The new image has been added to your gallery." });
+      setImages(prev => [newImage, ...prev]);
+      setNewImageUrl("");
+      setNewImageDesc("");
+      setNewImageHint("");
     } catch (error) {
-       toast({ variant: "destructive", title: "An error occurred." });
+       toast({ variant: "destructive", title: "An error occurred while adding the image." });
     } finally {
       setIsAdding(false);
     }
   };
 
   const handleDeleteImage = async (id: string) => {
+    if (!firestore) return;
     setIsDeleting(id);
     try {
-      const result = await removeGalleryImage(id);
-      if (result.success) {
-        toast({ title: "Image Removed", description: "The image has been removed from your gallery." });
-        setImages(prev => prev.filter(img => img.id !== id));
-      } else {
-        toast({ variant: "destructive", title: "Failed to remove image." });
-      }
+      await removeGalleryImage(firestore, id);
+      toast({ title: "Image Removed", description: "The image has been removed from your gallery." });
+      setImages(prev => prev.filter(img => img.id !== id));
     } catch (error) {
-       toast({ variant: "destructive", title: "An error occurred." });
+       toast({ variant: "destructive", title: "An error occurred while removing the image." });
     } finally {
         setIsDeleting(null);
     }
@@ -102,15 +98,9 @@ export function GalleryManager() {
       <Card>
         <CardHeader>
           <CardTitle>Add New Image</CardTitle>
-          <CardDescription>Add a new image to your public gallery by providing a URL.</CardDescription>
+          <CardDescription>Add a new image to your public gallery by providing a URL. Your changes are saved permanently.</CardDescription>
         </CardHeader>
         <CardContent>
-           <Alert className="mb-6">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
-                  These changes are for demonstration only and will reset when the server restarts. A database is needed for permanent storage.
-                </AlertDescription>
-            </Alert>
           <form onSubmit={handleAddImage} className="grid md:grid-cols-2 gap-6 items-end">
             <div className="space-y-4">
                  <div className="space-y-2">
@@ -128,7 +118,7 @@ export function GalleryManager() {
                     </div>
                 </div>
             </div>
-            <Button type="submit" disabled={isAdding} className="w-full md:w-auto self-end h-10">
+            <Button type="submit" disabled={isAdding || !firestore} className="w-full md:w-auto self-end h-10">
               {isAdding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
               Add Image
             </Button>

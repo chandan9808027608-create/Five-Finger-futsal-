@@ -16,6 +16,55 @@
         }
       },
       "required": ["email"]
+    },
+    "AppSettings": {
+      "title": "Application Settings",
+      "description": "Holds global application settings, such as pricing.",
+      "type": "object",
+      "properties": {
+        "futsalWeekday": { "type": "number" },
+        "futsalSaturday": { "type": "number" },
+        "cricksalWeekday": { "type": "number" },
+        "cricksalSaturday": { "type": "number" }
+      }
+    },
+    "GalleryImage": {
+      "title": "Gallery Image",
+      "description": "Represents an image in the public gallery.",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string", "format": "uri" },
+        "description": { "type": "string" },
+        "imageHint": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["imageUrl", "description", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Represents a single booking for a time slot.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "timeSlot": { "type": "string" },
+        "sportType": { "type": "string", "enum": ["Futsal", "Cricksal"] },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Paid"] },
+        "price": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "timeSlot", "sportType", "customerName", "customerPhone", "createdAt"]
+    },
+    "BlockedSlot": {
+      "title": "Blocked Slot",
+      "description": "Represents a time slot that is manually blocked by an admin.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "timeSlot": { "type": "string" }
+      },
+      "required": ["date", "timeSlot"]
     }
   },
   "auth": {
@@ -23,10 +72,24 @@
   },
   "firestore": {
     "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/UserProfile"
-      },
+      "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Stores public user profile information."
+    },
+    "/settings/pricing": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Stores the application's pricing configuration."
+    },
+    "/gallery/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "Stores all gallery images."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Stores all booking records."
+    },
+    "/blockedSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BlockedSlot" },
+      "description": "Stores manually blocked time slots."
     }
   }
 }

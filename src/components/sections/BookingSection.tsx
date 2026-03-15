@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -35,7 +35,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import type { TimeSlot, SportType } from '@/lib/types';
 import { Card, CardContent } from '../ui/card';
-import { getSlotsForDate, createBooking, getBookingCount } from '@/app/actions';
+import { getSlotsForDate, createBooking, getBookingCount } from '@/lib/firebase-actions';
+import { useFirestore } from '@/firebase/provider';
 
 
 const BookingFormSchema = z.object({
@@ -55,6 +56,7 @@ const generateTimeSlots = () => {
 };
 
 export function BookingSection() {
+  const firestore = useFirestore();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,10 +75,11 @@ export function BookingSection() {
   const watchedPhone = form.watch('customerPhone');
 
   useEffect(() => {
+    if (!firestore) return;
     const handler = setTimeout(() => {
         if (watchedPhone && /^\d{7,10}$/.test(watchedPhone)) {
             setIsCheckingCount(true);
-            getBookingCount(watchedPhone)
+            getBookingCount(firestore, watchedPhone)
                 .then(setBookingCount)
                 .finally(() => setIsCheckingCount(false));
         } else {
@@ -87,18 +90,22 @@ export function BookingSection() {
     return () => {
         clearTimeout(handler);
     };
-  }, [watchedPhone]);
+  }, [watchedPhone, firestore]);
   
-  useEffect(() => {
-    if (date) {
+  const fetchSlots = useCallback(() => {
+    if (date && firestore) {
       setLoading(true);
       const dateString = format(date, 'yyyy-MM-dd');
-      getSlotsForDate(dateString)
+      getSlotsForDate(firestore, dateString)
         .then(setSlots)
         .catch(() => toast({ variant: "destructive", title: "Failed to load slots." }))
         .finally(() => setLoading(false));
     }
-  }, [date, toast]);
+  }, [date, firestore, toast]);
+
+  useEffect(() => {
+    fetchSlots();
+  }, [fetchSlots]);
 
   const handleSlotClick = (slot: TimeSlot) => {
     if (slot.status === 'available' && date) {
@@ -115,6 +122,11 @@ export function BookingSection() {
   };
 
   async function onSubmit(data: z.infer<typeof BookingFormSchema>) {
+    if (!firestore) {
+        toast({ variant: "destructive", title: "Database not connected." });
+        return;
+    }
+    
     if (bookingCount >= 5 && data.sportType === 'Futsal') {
       toast({
         title: "Congratulations! 🎉",
@@ -125,25 +137,20 @@ export function BookingSection() {
       return; 
     }
 
-    const result = await createBooking(data);
-
-    if (result.success) {
-      toast({
-        title: "Booking Successful!",
-        description: result.message,
-      });
-      setIsDialogOpen(false);
-      if (date) {
-        setLoading(true);
-        const dateString = format(date, 'yyyy-MM-dd');
-        getSlotsForDate(dateString).then(setSlots).finally(() => setLoading(false));
-      }
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Booking Failed",
-        description: result.message,
-      });
+    try {
+        await createBooking(firestore, data);
+        toast({
+            title: "Booking Successful!",
+            description: "Your slot has been reserved. Payment can be made at the venue.",
+        });
+        setIsDialogOpen(false);
+        fetchSlots(); // Refresh slots
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Booking Failed",
+            description: error.message || "Could not create your booking.",
+        });
     }
   }
 
@@ -193,7 +200,7 @@ export function BookingSection() {
                     {date ? `${availableSlotsCount} slots available on ${format(date, "MMMM d")}` : 'Select a date to see slots'}
                   </p>
               </div>
-              {loading ? (
+              {(loading || !firestore) ? (
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                   {allTimeSlots.map(time => (
                     <div key={time} className="h-12 w-full bg-muted/50 animate-pulse rounded-md" />
@@ -211,7 +218,7 @@ export function BookingSection() {
                         "font-semibold text-base transition-all duration-200",
                         slot.status === 'available' && "border-border text-foreground/80 hover:border-primary hover:bg-primary/10 hover:text-primary hover:shadow-lg hover:shadow-primary/20 hover:scale-105",
                         slot.status === 'booked' && "bg-muted text-muted-foreground cursor-not-allowed line-through",
-                        slot.status === 'blocked' && "bg-muted text-muted-foreground cursor-not-allowed"
+                        slot.status === 'blocked' && "bg-destructive/20 text-destructive-foreground cursor-not-allowed"
                       )}
                     >
                       {slot.time}
