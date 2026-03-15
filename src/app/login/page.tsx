@@ -2,7 +2,6 @@
 
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Logo } from "@/components/shared/Logo";
-import Link from "next/link";
 
 export default function LoginPage() {
   return (
@@ -16,14 +15,8 @@ export default function LoginPage() {
             <p className="text-muted-foreground">Enter your credentials to access the admin panel.</p>
         </div>
         
-        <AuthForm mode="login" />
+        <AuthForm />
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{' '}
-          <Link href="/signup" className="font-semibold text-primary hover:underline">
-            Sign up
-          </Link>
-        </p>
       </div>
     </div>
   );
