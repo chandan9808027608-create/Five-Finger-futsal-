@@ -4,14 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Loader2 } from 'lucide-react';
-import { useUser } from '@/firebase/auth/use-user';
+import { useAuthContext } from '@/context/AuthContext';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useUser();
+  const { user, loading } = useAuthContext();
   const router = useRouter();
 
   useEffect(() => {

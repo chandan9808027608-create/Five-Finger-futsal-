@@ -14,24 +14,21 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import {
-  signInWithEmailAndPassword,
-} from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { useAuth } from "@/firebase";
+import { useAuthContext } from "@/context/AuthContext";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  password: z.string().min(1, { message: "Password is required." }),
 });
 
 export function AuthForm() {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const auth = useAuth();
+  const { login } = useAuthContext();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,28 +40,25 @@ export function AuthForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-
-    if (!auth) {
-      toast({
-        variant: "destructive",
-        title: "Authentication Error",
-        description: "Firebase authentication service is not available. Please try again later.",
-      });
-      setIsLoading(false);
-      return;
-    }
-
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
-      toast({ title: "Logged in successfully!" });
-      router.push("/admin");
+      const result = await login(values.email, values.password);
+      if (result.success) {
+        toast({ title: result.message });
+        router.push("/admin");
+        router.refresh();
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Authentication Failed",
+          description: result.message,
+        });
+      }
     } catch (error: any) {
       console.error("Authentication error:", error);
-      const errorMessage = error.code?.replace('auth/', '').replace(/-/g, ' ') || 'An unexpected error occurred.';
       toast({
         variant: "destructive",
         title: "Authentication Failed",
-        description: errorMessage.charAt(0).toUpperCase() + errorMessage.slice(1) + '.',
+        description: 'An unexpected error occurred.',
       });
     } finally {
       setIsLoading(false);
@@ -81,7 +75,7 @@ export function AuthForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="e.g. admin@example.com" {...field} />
+                <Input type="email" placeholder="admin@example.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

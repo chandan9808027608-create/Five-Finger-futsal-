@@ -21,19 +21,16 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
-import { useUser } from "@/firebase/auth/use-user";
+import { useAuthContext } from "@/context/AuthContext";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Button } from "../ui/button";
-import { getAuth, signOut } from "firebase/auth";
 
-export function AdminLayout({ children }: { children: React.Node }) {
+export function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { user, logout } = useAuthContext();
   
-  const handleLogout = async () => {
-    const auth = getAuth();
-    await signOut(auth);
-    // The useUser hook in the layout will handle the redirect.
+  const handleLogout = () => {
+    logout();
   };
 
   const isActive = (route: string) => pathname === route;

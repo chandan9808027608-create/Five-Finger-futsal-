@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { Logo } from './Logo';
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/firebase/auth/use-user';
+import { useAuthContext } from '@/context/AuthContext';
 import { Skeleton } from '../ui/skeleton';
 
 export function Header() {
-  const { user, loading } = useUser();
+  const { user, loading } = useAuthContext();
   
   const handleScrollTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
