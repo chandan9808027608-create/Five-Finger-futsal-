@@ -4,6 +4,27 @@ import { revalidatePath } from 'next/cache';
 import type { Booking, TimeSlot } from '@/lib/types';
 import { format } from 'date-fns';
 
+// This is a temporary in-memory store. In a real app, this would be a database.
+// It will reset when the server restarts.
+let pricesStore = {
+  futsalWeekday: 1000,
+  futsalSaturday: 1500,
+  cricksalWeekday: 1000,
+  cricksalSaturday: 1500,
+};
+
+export async function getPricing() {
+  // In a real app, you'd fetch this from a database.
+  return pricesStore;
+}
+
+export async function updatePricing(newPrices: typeof pricesStore) {
+  // In a real app, you'd save this to a database.
+  pricesStore = newPrices;
+  revalidatePath('/'); // Revalidate the homepage to show new prices
+  return { success: true };
+}
+
 const generateTimeSlots = () => {
     const slots = [];
     for (let i = 6; i < 22; i++) {

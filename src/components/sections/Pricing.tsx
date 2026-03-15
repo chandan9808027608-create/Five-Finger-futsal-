@@ -1,20 +1,23 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Goal, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { getPricing } from "@/app/actions";
 
-export function Pricing() {
+export async function Pricing() {
+  const currentPrices = await getPricing();
+  
   const prices = [
     {
       sport: "Futsal",
-      weekdayRate: "NPR 1,000/hr",
-      saturdayRate: "NPR 1,500/hr",
+      weekdayRate: `NPR ${currentPrices.futsalWeekday.toLocaleString()}/hr`,
+      saturdayRate: `NPR ${currentPrices.futsalSaturday.toLocaleString()}/hr`,
       description: "Weekday vs. Saturday rates.",
       icon: <Goal className="h-8 w-8 text-primary" />,
     },
     {
       sport: "Cricksal",
-      weekdayRate: "NPR 1,000/hr",
-      saturdayRate: "NPR 1,500/hr",
+      weekdayRate: `NPR ${currentPrices.cricksalWeekday.toLocaleString()}/hr`,
+      saturdayRate: `NPR ${currentPrices.cricksalSaturday.toLocaleString()}/hr`,
       description: "Weekday vs. Saturday rates.",
       icon: <Trophy className="h-8 w-8 text-primary" />,
     },
