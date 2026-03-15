@@ -6,16 +6,16 @@ export function Pricing() {
   const prices = [
     {
       sport: "Futsal",
-      dayRate: "NPR 1,500/hr",
-      eveningRate: "NPR 2,000/hr",
-      description: "Day: 6am - 6pm | Evening: 6pm - 10pm",
+      weekdayRate: "NPR 1,000/hr",
+      saturdayRate: "NPR 1,500/hr",
+      description: "Weekday vs. Saturday rates.",
       icon: <Goal className="h-8 w-8 text-primary" />,
     },
     {
       sport: "Cricksal",
-      dayRate: "NPR 1,800/hr",
-      eveningRate: "NPR 2,500/hr",
-      description: "Day: 6am - 6pm | Evening: 6pm - 10pm",
+      weekdayRate: "NPR 1,000/hr",
+      saturdayRate: "NPR 1,500/hr",
+      description: "Weekday vs. Saturday rates.",
       icon: <Trophy className="h-8 w-8 text-primary" />,
     },
   ];
@@ -38,13 +38,13 @@ export function Pricing() {
               <CardContent className="flex-grow flex flex-col justify-center items-center text-center">
                 <div className="space-y-4">
                   <div>
-                    <p className="text-3xl font-bold">{price.dayRate}</p>
-                    <p className="text-sm text-muted-foreground font-medium">Day Rate</p>
+                    <p className="text-3xl font-bold">{price.weekdayRate}</p>
+                    <p className="text-sm text-muted-foreground font-medium">Weekdays (Sun-Fri)</p>
                   </div>
                   <div className="border-t border-border w-1/2 mx-auto my-4" />
                   <div>
-                    <p className="text-3xl font-bold">{price.eveningRate}</p>
-                    <p className="text-sm text-muted-foreground font-medium">Evening Rate</p>
+                    <p className="text-3xl font-bold">{price.saturdayRate}</p>
+                    <p className="text-sm text-muted-foreground font-medium">Saturdays</p>
                   </div>
                 </div>
                  <Badge variant="secondary" className="mt-8">Pay at Venue</Badge>
