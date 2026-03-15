@@ -75,7 +75,7 @@ export function AuthForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="admin@example.com" {...field} />
+                <Input type="email" placeholder="admin@chandan.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -19,7 +19,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // --- Hardcoded Credentials ---
-const ADMIN_EMAIL = "admin@example.com";
+const ADMIN_EMAIL = "admin@chandan.com";
 const ADMIN_PASSWORD = "password123";
 // ---------------------------
 
