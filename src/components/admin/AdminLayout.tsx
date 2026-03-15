@@ -6,6 +6,8 @@ import {
   CalendarCheck,
   CalendarX,
   LogOut,
+  ImageIcon,
+  DollarSign,
 } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
 import {
@@ -64,6 +66,22 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                     <Link href="/admin/block-slots">
                         <CalendarX />
                         <span>Block Slots</span>
+                    </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive("/admin/gallery")} tooltip="Manage Gallery">
+                    <Link href="/admin/gallery">
+                        <ImageIcon />
+                        <span>Gallery</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive("/admin/pricing")} tooltip="Customize Pricing">
+                    <Link href="/admin/pricing">
+                        <DollarSign />
+                        <span>Pricing</span>
                     </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
