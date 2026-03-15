@@ -1,10 +1,10 @@
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { getGalleryImages } from '@/app/actions';
 
-export function Gallery() {
-  const galleryImages = PlaceHolderImages.filter(p => p.id.startsWith('gallery'));
+export async function Gallery() {
+  const galleryImages = await getGalleryImages();
 
   return (
     <section className="py-16 sm:py-24 bg-background">

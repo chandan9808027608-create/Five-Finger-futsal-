@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import type { Booking, TimeSlot } from '@/lib/types';
 import { format } from 'date-fns';
+import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 
 // This is a temporary in-memory store. In a real app, this would be a database.
 // It will reset when the server restarts.
@@ -13,6 +14,8 @@ let pricesStore = {
   cricksalSaturday: 1500,
 };
 
+let galleryImagesStore: ImagePlaceholder[] = PlaceHolderImages.filter(p => p.id.startsWith('gallery'));
+
 export async function getPricing() {
   // In a real app, you'd fetch this from a database.
   return pricesStore;
@@ -22,7 +25,31 @@ export async function updatePricing(newPrices: typeof pricesStore) {
   // In a real app, you'd save this to a database.
   pricesStore = newPrices;
   revalidatePath('/'); // Revalidate the homepage to show new prices
+  revalidatePath('/admin/pricing');
   return { success: true };
+}
+
+// Gallery Actions
+export async function getGalleryImages() {
+  return galleryImagesStore;
+}
+
+export async function addGalleryImage(imageData: { imageUrl: string, description: string, imageHint: string }) {
+    const newImage: ImagePlaceholder = {
+        id: `gallery_${Date.now()}`, // simple unique id
+        ...imageData,
+    };
+    galleryImagesStore.unshift(newImage); // Add to the beginning
+    revalidatePath('/');
+    revalidatePath('/admin/gallery');
+    return { success: true, image: newImage };
+}
+
+export async function removeGalleryImage(id: string) {
+    galleryImagesStore = galleryImagesStore.filter(image => image.id !== id);
+    revalidatePath('/');
+    revalidatePath('/admin/gallery');
+    return { success: true };
 }
 
 const generateTimeSlots = () => {
