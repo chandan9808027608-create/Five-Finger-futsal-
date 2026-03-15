@@ -18,10 +18,15 @@ export function FirebaseClientProvider({
     setServices(firebaseServices);
   }, []);
 
-  if (!services) {
-    // You can render a loading state here if needed
-    return null;
-  }
-
-  return <FirebaseProvider {...services}>{children}</FirebaseProvider>;
+  // Always render the provider and children to avoid hydration errors.
+  // The context will hold null values until services are initialized on the client.
+  return (
+    <FirebaseProvider
+      app={services?.app || null}
+      auth={services?.auth || null}
+      firestore={services?.firestore || null}
+    >
+      {children}
+    </FirebaseProvider>
+  );
 }

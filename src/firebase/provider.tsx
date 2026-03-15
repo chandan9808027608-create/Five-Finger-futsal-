@@ -25,14 +25,15 @@ export function FirebaseProvider({
   firestore,
 }: {
   children: React.ReactNode;
-  app: FirebaseApp;
-  auth: Auth;
-  firestore: Firestore;
+  app: FirebaseApp | null;
+  auth: Auth | null;
+  firestore: Firestore | null;
 }) {
   return (
     <FirebaseContext.Provider value={{ app, auth, firestore }}>
       {children}
-      <FirebaseErrorListener />
+      {/* Only render the listener if Firebase has been initialized */}
+      {firestore && <FirebaseErrorListener />}
     </FirebaseContext.Provider>
   );
 }
