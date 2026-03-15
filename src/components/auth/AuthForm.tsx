@@ -15,7 +15,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import {
-  getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   updateProfile,
@@ -24,7 +23,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { doc, setDoc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useAuth } from "@/firebase";
 
 const formSchema = z.object({
   displayName: z.string().optional(),
@@ -40,7 +39,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const auth = getAuth();
+  const auth = useAuth();
   const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -54,6 +53,17 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
+
+    if (!auth) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Error",
+        description: "Firebase authentication service is not available. Please try again later.",
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
       if (mode === "signup") {
         if (!values.displayName) {
